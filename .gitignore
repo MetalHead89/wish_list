@@ -1,0 +1,27 @@
+# Переменные окружения
+.env
+
+# Зависимости
+node_modules/
+vendor/
+
+# Кеши и временные файлы
+.cache/
+.nuxt/
+.output/
+dist/
+
+# Docker тома
+postgres_data/
+
+# Логи
+*.log
+storage/logs/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# macOS
+.DS_Store
