@@ -255,7 +255,7 @@ public function loginOrRegisterViaTelegram(array $telegramData): array
 
     $token = JWTAuth::fromUser($user);
 
-    return ['user' => $user, 'token' => $token];
+    return $this->generateTokenPair($user, $token);
 }
 ```
 

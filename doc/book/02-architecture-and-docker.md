@@ -671,12 +671,15 @@ server {
 
     # Маршрутизация: API-запросы → Laravel
     location /api/ {
-        # PHP-FPM обрабатывает .php файлы
-        proxy_pass http://backend:9000;
-        # Передаём заголовки
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        # Laravel использует php-fpm, не HTTP
+        # Поэтому используем fastcgi, а не proxy_pass
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        fastcgi_pass backend:9000;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        include fastcgi_params;
     }
 
     # Все остальные запросы → Nuxt

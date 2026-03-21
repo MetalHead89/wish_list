@@ -64,7 +64,13 @@ http {
         
         # Location блок — правило для URL-паттерна
         location /api/ {
-            proxy_pass http://backend:9000;
+            try_files $uri $uri/ /index.php?$query_string;
+        }
+
+        location ~ \.php$ {
+            fastcgi_pass backend:9000;
+            include fastcgi_params;
+            fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
         }
         
         location / {
