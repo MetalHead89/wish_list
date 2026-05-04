@@ -1,0 +1,67 @@
+import { BottomSheetProps } from './types';
+declare function __VLS_template(): {
+    attrs: Partial<{}>;
+    slots: {
+        header?(_: {}): any;
+        default?(_: {}): any;
+        footer?(_: {}): any;
+    };
+    refs: {
+        backdrop: HTMLDivElement;
+        sheet: HTMLDivElement;
+        sheetHeader: HTMLDivElement;
+        sheetScroll: HTMLDivElement;
+        sheetContent: HTMLDivElement;
+        sheetFooter: HTMLDivElement;
+    };
+    rootEl: any;
+};
+type __VLS_TemplateResult = ReturnType<typeof __VLS_template>;
+declare const __VLS_component: import('vue').DefineComponent<BottomSheetProps, {
+    open: () => Promise<void>;
+    close: () => void;
+    snapToPoint: (index: number) => void;
+}, {}, {}, {}, import('vue').ComponentOptionsMixin, import('vue').ComponentOptionsMixin, {
+    opened: () => any;
+    "opening-started": () => any;
+    closed: () => any;
+    "closing-started": () => any;
+    "dragging-up": () => any;
+    "dragging-down": () => any;
+    snapped: (snapPointIndex?: number | undefined) => any;
+    instinctHeight: (instinctHeight: number) => any;
+    "update:modelValue": () => any;
+}, string, import('vue').PublicProps, Readonly<BottomSheetProps> & Readonly<{
+    onOpened?: (() => any) | undefined;
+    "onOpening-started"?: (() => any) | undefined;
+    onClosed?: (() => any) | undefined;
+    "onClosing-started"?: (() => any) | undefined;
+    "onDragging-up"?: (() => any) | undefined;
+    "onDragging-down"?: (() => any) | undefined;
+    onSnapped?: ((snapPointIndex?: number | undefined) => any) | undefined;
+    onInstinctHeight?: ((instinctHeight: number) => any) | undefined;
+    "onUpdate:modelValue"?: (() => any) | undefined;
+}>, {
+    blocking: boolean;
+    duration: number;
+    forceMount: boolean;
+    canSwipeClose: boolean;
+    canBackdropClose: boolean;
+    expandOnContentDrag: boolean;
+    teleportTo: string | import('vue').RendererElement;
+    teleportDefer: boolean;
+}, {}, {}, {}, string, import('vue').ComponentProvideOptions, false, {
+    backdrop: HTMLDivElement;
+    sheet: HTMLDivElement;
+    sheetHeader: HTMLDivElement;
+    sheetScroll: HTMLDivElement;
+    sheetContent: HTMLDivElement;
+    sheetFooter: HTMLDivElement;
+}, any>;
+declare const _default: __VLS_WithTemplateSlots<typeof __VLS_component, __VLS_TemplateResult["slots"]>;
+export default _default;
+type __VLS_WithTemplateSlots<T, S> = T & {
+    new (): {
+        $slots: S;
+    };
+};

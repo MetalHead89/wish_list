@@ -1,0 +1,559 @@
+import { ref as H, shallowRef as y, computed as D, defineComponent as Ae, useCssVars as Fe, watch as A, nextTick as _, onMounted as $e, toRef as F, onUnmounted as Ve, openBlock as $, createElementBlock as ee, Fragment as ze, createBlock as fe, Teleport as ve, createElementVNode as V, createVNode as he, Transition as ge, withCtx as me, unref as f, withDirectives as pe, vShow as Se, createCommentVNode as be, normalizeStyle as Ne, normalizeClass as te, renderSlot as ne } from "vue";
+import { useScrollLock as qe, useVModel as Ke, useWindowSize as Ue, useElementBounding as U } from "@vueuse/core";
+import { useFocusTrap as We } from "@vueuse/integrations/useFocusTrap";
+function Ge(e, t, o) {
+  let a = (l) => e(l, ...t);
+  return o === void 0 ? a : Object.assign(a, { lazy: o, lazyArgs: t });
+}
+function Qe(e, t, o) {
+  let a = e.length - t.length;
+  if (a === 0) return e(...t);
+  if (a === 1) return Ge(e, t, o);
+  throw Error("Wrong number of arguments");
+}
+function T(...e) {
+  return Qe(Xe, e);
+}
+const Xe = (e, { min: t, max: o }) => t !== void 0 && e < t ? t : o !== void 0 && e > o ? o : e, ye = /* @__PURE__ */ Symbol("funnel/voidReducer"), je = () => ye;
+function Je(e, { triggerAt: t = "end", minQuietPeriodMs: o, maxBurstDurationMs: a, minGapMs: l, reducer: u = je }) {
+  let i, v, d, h, p = () => {
+    let m = d;
+    m !== void 0 && (d = void 0, m === ye ? e() : e(m), l !== void 0 && (v = setTimeout(P, l)));
+  }, P = () => {
+    clearTimeout(v), v = void 0, i === void 0 && p();
+  }, C = () => {
+    clearTimeout(i), i = void 0, h = void 0, v === void 0 && p();
+  };
+  return { call: (...m) => {
+    let k = i === void 0 && v === void 0;
+    if ((t !== "start" || k) && (d = u(d, ...m)), !(i === void 0 && !k)) {
+      if (o !== void 0 || a !== void 0 || l === void 0) {
+        clearTimeout(i);
+        let E = Date.now();
+        h ??= E;
+        let M = a === void 0 ? o ?? 0 : Math.min(o ?? a, Math.max(0, a - (E - h)));
+        i = setTimeout(C, M);
+      }
+      t !== "end" && k && p();
+    }
+  }, cancel: () => {
+    clearTimeout(i), i = void 0, h = void 0, clearTimeout(v), v = void 0, d = void 0;
+  }, flush: () => {
+    C(), P();
+  }, get isIdle() {
+    return i === void 0 && v === void 0;
+  } };
+}
+const Ze = 5, _e = 30, et = 400;
+function tt() {
+  const e = H([]);
+  function t(l) {
+    e.value = [{ y: l, time: performance.now() }];
+  }
+  function o(l) {
+    const u = e.value;
+    u.push({ y: l, time: performance.now() }), u.length > Ze && u.shift();
+  }
+  function a() {
+    const l = e.value;
+    if (l.length < 2)
+      return { direction: "none", velocity: 0, isSwipe: !1 };
+    const u = l[0], i = l[l.length - 1];
+    if (!u || !i)
+      return { direction: "none", velocity: 0, isSwipe: !1 };
+    const v = u.y - i.y, d = (i.time - u.time) / 1e3, h = d > 0 ? Math.abs(v) / d : 0, p = Math.abs(v) >= _e && h >= et;
+    let P = "none";
+    return p && (P = v > 0 ? "up" : "down"), e.value = [], { direction: P, velocity: h, isSwipe: p };
+  }
+  return { start: t, update: o, end: a };
+}
+function nt(e, t) {
+  if (e === void 0)
+    return t / 2;
+  if (typeof e == "number")
+    return e;
+  if (typeof e == "string" && e.includes("%")) {
+    const o = Number(e.replace("%", ""));
+    return t * (o / 100);
+  }
+  return t / 2;
+}
+const at = 10, we = 0.25;
+function Pe(e) {
+  return !!e.closest(
+    'input, textarea, [contenteditable="true"], [contenteditable=""], [data-vsbs-no-drag]'
+  );
+}
+function ot(e, t, o) {
+  return Math.max(t, Math.min(e, o));
+}
+function rt(e, t) {
+  return Math.pow(e, t * 5);
+}
+function Ce(e, t, o) {
+  return t === 0 || Math.abs(t) === 1 / 0 ? rt(e, o) : e * t * o / (t + o * e);
+}
+function ke(e, t, o, a = 0.15) {
+  return a === 0 ? ot(e, t, o) : e < t ? -Ce(t - e, o - t, a) + t : e > o ? +Ce(e - o, o - t, a) + o : e;
+}
+const lt = (e) => {
+  const t = tt(), o = y(!1);
+  let a = !0, l = 0, u = 0, i = !1, v = 0, d = !1, h = 0;
+  const p = (n) => {
+    n > 0 ? e.onDraggingDown?.() : n < 0 && e.onDraggingUp?.();
+  }, P = () => {
+    if (i) return;
+    const n = document.activeElement;
+    n instanceof HTMLElement && n !== document.body && (n.blur(), i = !0);
+  }, C = (n) => {
+    const g = n.target;
+    g && Pe(g) && n.preventDefault(), typeof n.cancelable != "boolean" || n.cancelable ? a && n.preventDefault() : console.warn("The following event couldn't be canceled:");
+  }, m = (n, g) => {
+    const b = g === "header" ? e.sheetHeaderRef.value : e.sheetFooterRef.value;
+    b && n.button === 0 && (l = e.height.value, u = e.translateY.value, i = !1, h = 0, d = !1, a = !0, o.value = !0, t.start(n.clientY), b.setPointerCapture(n.pointerId));
+  }, k = (n) => {
+    const g = n.target;
+    e.sheetContentRef.value && n.button === 0 && e.expandOnContentDrag.value !== !1 && (g && Pe(g) || (l = e.height.value, u = e.translateY.value, v = n.clientY, i = !1, h = 0, d = !1, a = !0, o.value = !0, t.start(n.clientY), e.sheetContentRef.value.setPointerCapture(n.pointerId)));
+  }, E = (n) => {
+    if (o.value) {
+      if (Math.abs(n.movementY) > 0 && P(), t.update(n.clientY), p(n.movementY), e.translateY.value > 0) {
+        e.canSwipeClose.value ? e.translateY.value = e.translateY.value + n.movementY : (u = u + n.movementY, e.translateY.value = ke(
+          u,
+          -e.minSnapPoint.value,
+          0,
+          we
+        ));
+        return;
+      }
+      l = T(l - n.movementY, {
+        min: e.minSnapPoint.value
+      }), e.height.value = ke(
+        l,
+        0,
+        e.maxSnapPoint.value,
+        we
+      ), e.height.value <= e.minSnapPoint.value && (e.translateY.value = e.translateY.value + n.movementY);
+    }
+  }, M = (n) => {
+    if (h >= 2)
+      return;
+    const g = e.sheetScrollRef.value, b = g?.scrollTop === 0, w = n.clientY - v > 0, S = e.flattenedSnapPoints.value.length === 1, N = 0.5 > Math.abs(e.height.value - e.maxSnapPoint.value), R = (g?.scrollHeight ?? 0) > (g?.clientHeight ?? 0);
+    if (S) {
+      if (!e.expandOnContentDrag.value) {
+        a = !1;
+        return;
+      }
+      e.translateY.value === 0 && b && w && (a = !0), e.translateY.value === 0 && b && !w && (a = !1);
+    } else
+      a = !0, N && (w && b && (a = !0), !w && b && (a = !1), b || (a = !1));
+    d = !R, h++;
+  }, B = (n) => {
+    if (!o.value || !e.sheetScrollRef.value || (Math.abs(n.movementY) > 0 && P(), M(n), h <= 1)) return;
+    if (t.update(n.clientY), p(n.movementY), e.translateY.value > 0) {
+      e.canSwipeClose.value && (e.translateY.value = T(e.translateY.value + n.movementY, { min: 0 }));
+      return;
+    }
+    e.height.value = T(e.height.value - n.movementY, {
+      min: e.minSnapPoint.value,
+      max: e.maxSnapPoint.value
+    }), !(e.flattenedSnapPoints.value.length === 1) && e.height.value === e.maxSnapPoint.value && (a = !1), e.height.value <= e.minSnapPoint.value && (e.translateY.value = T(e.translateY.value + n.movementY, {
+      min: 0,
+      ...e.canSwipeClose.value === !1 ? { max: 0 } : {}
+    }));
+  }, z = () => {
+    const n = t.end();
+    if (n.isSwipe && n.direction === "down" && e.canSwipeClose.value && e.height.value <= e.minSnapPoint.value + at) {
+      e.onClose();
+      return;
+    }
+    if (e.canSwipeClose.value) {
+      const g = nt(
+        e.swipeCloseThreshold.value,
+        e.height.value
+      );
+      if (e.translateY.value > g) {
+        e.onClose();
+        return;
+      }
+    }
+    if (n.isSwipe && e.flattenedSnapPoints.value.length > 1) {
+      const g = [...e.flattenedSnapPoints.value].sort((w, S) => w - S);
+      let b = e.closestSnapPointIndex.value;
+      if (n.direction === "up") {
+        const w = g.find((S) => S > e.height.value + 1);
+        w !== void 0 && (b = e.flattenedSnapPoints.value.indexOf(w));
+      } else if (n.direction === "down") {
+        const w = [...g].reverse().find((S) => S < e.height.value - 1);
+        w !== void 0 && (b = e.flattenedSnapPoints.value.indexOf(w));
+      }
+      e.onSnapToPoint(b), e.translateY.value = 0;
+      return;
+    }
+    e.onSnapToPoint(e.closestSnapPointIndex.value), e.translateY.value = 0;
+  };
+  return {
+    isDragging: o,
+    handleSheetScroll: C,
+    handlePointerDown: m,
+    handleContentPointerDown: k,
+    handlePointerMove: E,
+    handleContentPointerMove: B,
+    handleLostPointerCapture: (n, g) => {
+      o.value = !1, g === "header" ? e.sheetHeaderRef.value?.releasePointerCapture(n.pointerId) : g === "footer" ? e.sheetFooterRef.value?.releasePointerCapture(n.pointerId) : e.sheetContentRef.value?.releasePointerCapture(n.pointerId), h = 0, d = !1, i = !1, z();
+    },
+    handleTouchStart: (n) => {
+      d && n.preventDefault();
+    }
+  };
+};
+function st(e) {
+  const { sheetRef: t, backdropRef: o, blocking: a, onEscape: l } = e, u = H(null), i = We([t, o], {
+    immediate: !1,
+    fallbackFocus: () => t.value || document.body
+  }), v = (m) => {
+    m.key === "Escape" && l();
+  }, d = () => {
+    t.value && (u.value = new MutationObserver((m) => {
+      for (const k of m)
+        k.type === "attributes" && k.attributeName === "aria-expanded" && (k.target.getAttribute("aria-expanded") === "true" ? i.pause() : t.value?.querySelector('[aria-expanded="true"]') || i.unpause());
+    }), u.value.observe(t.value, {
+      attributes: !0,
+      attributeFilter: ["aria-expanded"],
+      subtree: !0
+    }));
+  }, h = () => {
+    u.value && (u.value.disconnect(), u.value = null);
+  };
+  return {
+    activate: () => {
+      a.value && (i.activate(), d()), window.addEventListener("keydown", v);
+    },
+    deactivate: () => {
+      window.removeEventListener("keydown", v), h(), a.value && i.deactivate();
+    },
+    cleanup: () => {
+      h(), i.deactivate();
+    }
+  };
+}
+function ut(e) {
+  const { blocking: t } = e, o = qe(document.documentElement), a = () => {
+    o.value = !0;
+  }, l = () => {
+    o.value = !1;
+  };
+  return {
+    lock: a,
+    unlock: l,
+    lockIfBlocking: () => {
+      t.value && a();
+    },
+    unlockIfBlocking: () => {
+      t.value && l();
+    },
+    touchStartHandler: () => {
+      t.value || a();
+    },
+    touchEndHandler: () => {
+      t.value || l();
+    }
+  };
+}
+function Te(e, t) {
+  const o = parseFloat(e);
+  return t * o / 100;
+}
+function it(e, t, o) {
+  const a = H(0), l = D(() => e.value.map((d) => typeof d == "string" ? Te(d, o.value) : d)), u = D(() => Math.min(...l.value)), i = D(() => Math.max(...l.value)), v = D(() => {
+    const d = l.value.reduce(
+      (h, p) => Math.abs(p - t.value) < Math.abs(h - t.value) ? p : h
+    );
+    return l.value.indexOf(d);
+  });
+  return {
+    currentSnapPointIndex: a,
+    flattenedSnapPoints: l,
+    minSnapPoint: u,
+    maxSnapPoint: i,
+    closestSnapPointIndex: v
+  };
+}
+function xe(e, t) {
+  return typeof e == "number" ? T(e, { max: t }) : Te(e, t);
+}
+const ct = ["data-vsbs-shadow", "data-vsbs-sheet-show"], dt = /* @__PURE__ */ Ae({
+  __name: "BottomSheet",
+  props: {
+    duration: { default: 250 },
+    snapPoints: {},
+    initialSnapPoint: {},
+    blocking: { type: Boolean, default: !0 },
+    forceMount: { type: Boolean, default: !1 },
+    canSwipeClose: { type: Boolean, default: !0 },
+    swipeCloseThreshold: {},
+    canBackdropClose: { type: Boolean, default: !0 },
+    expandOnContentDrag: { type: Boolean, default: !0 },
+    modelValue: { type: Boolean },
+    teleportTo: { default: "body" },
+    teleportDefer: { type: Boolean, default: !1 },
+    headerClass: {},
+    contentClass: {},
+    footerClass: {}
+  },
+  emits: ["opened", "opening-started", "closed", "closing-started", "dragging-up", "dragging-down", "snapped", "instinctHeight", "update:modelValue"],
+  setup(e, { expose: t, emit: o }) {
+    Fe((s) => ({
+      v5acd7ef8: b.value
+    }));
+    const a = e, l = o, u = Ke(a, "modelValue", l, {
+      passive: !0
+    });
+    A(u, (s) => {
+      s ? j() : L();
+    }), A(u, async (s) => {
+      if (!s) {
+        C.value = 0;
+        return;
+      }
+      await _(), Y();
+    }), $e(() => {
+      He(), u.value && j();
+    });
+    const i = y(null), v = y(null), d = y(null), h = y(null), p = y(null), P = y(null), C = H(0), { height: m } = Ue(), { height: k } = U(i), { height: E } = U(v), { height: M } = U(p), { height: B } = U(d), z = D(() => T(
+      Math.ceil(M.value + E.value + B.value),
+      { max: m.value }
+    )), ae = (s, r, c) => {
+      E.value = s, M.value = r, B.value = c;
+    }, x = H(0), n = H(0), g = D(() => T(x.value + C.value, {
+      max: m.value
+    })), b = D(() => a.duration + "ms"), w = F(() => a.snapPoints), S = D(() => w.value ?? [z.value]), {
+      flattenedSnapPoints: N,
+      currentSnapPointIndex: R,
+      closestSnapPointIndex: Ee,
+      minSnapPoint: W,
+      maxSnapPoint: Ye
+    } = it(S, x, m), oe = F(() => a.blocking), De = F(() => a.canSwipeClose), Me = F(() => a.swipeCloseThreshold), Re = F(() => a.expandOnContentDrag), I = ut({ blocking: oe }), G = st({
+      sheetRef: i,
+      backdropRef: P,
+      blocking: oe,
+      onEscape: () => L()
+    }), Q = y(!1), X = y(!1), Ie = () => {
+      a.canBackdropClose && L();
+    }, Y = () => {
+      const s = window.visualViewport;
+      if (!s || !u.value) {
+        C.value = 0;
+        return;
+      }
+      const r = Math.max(0, window.innerHeight - s.height - s.offsetTop);
+      C.value = Math.round(r);
+    };
+    let re = null;
+    const He = () => {
+      const s = window.visualViewport;
+      s && (s.addEventListener("resize", Y), s.addEventListener("scroll", Y), window.addEventListener("resize", Y), re = () => {
+        s.removeEventListener("resize", Y), s.removeEventListener("scroll", Y), window.removeEventListener("resize", Y);
+      });
+    }, j = async () => {
+      if (Q.value) return;
+      u.value = !0, Q.value = !0, l("opening-started"), I.lockIfBlocking(), await _(), Y();
+      const s = i.value;
+      k.value = s.getBoundingClientRect().height;
+      const r = s.querySelector("[data-vsbs-content]"), c = s.querySelector("[data-vsbs-header]"), K = s.querySelector("[data-vsbs-footer]");
+      if (ae(
+        c.getBoundingClientRect().height,
+        r.getBoundingClientRect().height,
+        K.getBoundingClientRect().height
+      ), await _(), R.value = N.value.findIndex(
+        (O) => O === W.value
+      ), a.initialSnapPoint !== void 0) {
+        const O = a.initialSnapPoint;
+        if (O < 0 || O >= S.value.length) {
+          console.warn("Index out of bounds");
+          return;
+        }
+        const de = S.value[O];
+        if (!de) return;
+        x.value = xe(de, m.value);
+      } else
+        x.value = T(W.value, { max: m.value });
+      n.value = x.value, requestAnimationFrame(() => {
+        n.value = 0, a.blocking && setTimeout(() => {
+          u.value && (l("opened"), G.activate());
+        }, a.duration);
+      }), Q.value = !1;
+    }, L = () => {
+      X.value || (u.value = !1, X.value = !0, l("closing-started"), I.unlockIfBlocking(), G.deactivate(), n.value = x.value, setTimeout(() => {
+        l("closed"), X.value = !1;
+      }, a.duration));
+    }, J = (s) => {
+      if (!S.value) return;
+      if (s < 0 || s >= S.value.length) {
+        console.warn("Index out of bounds");
+        return;
+      }
+      R.value = s;
+      const r = S.value[s];
+      r && (x.value = xe(r, m.value), l("snapped", S.value.indexOf(r)));
+    }, {
+      isDragging: Be,
+      handleSheetScroll: le,
+      handlePointerDown: se,
+      handleContentPointerDown: ue,
+      handlePointerMove: q,
+      handleContentPointerMove: ie,
+      handleLostPointerCapture: Z,
+      handleTouchStart: ce
+    } = lt({
+      sheetHeaderRef: v,
+      sheetFooterRef: d,
+      sheetContentRef: p,
+      sheetScrollRef: h,
+      height: x,
+      translateY: n,
+      minSnapPoint: W,
+      maxSnapPoint: Ye,
+      closestSnapPointIndex: Ee,
+      flattenedSnapPoints: N,
+      canSwipeClose: De,
+      expandOnContentDrag: Re,
+      swipeCloseThreshold: Me,
+      onClose: L,
+      onSnapToPoint: J,
+      onDraggingUp: () => l("dragging-up"),
+      onDraggingDown: () => l("dragging-down")
+    }), Le = Je((s) => J(s), {
+      minQuietPeriodMs: a.duration,
+      reducer: (s, r) => r
+    });
+    A(S, (s, r) => {
+      if (u.value === !1 || !s || !r) return;
+      const c = s[R.value], K = r[R.value];
+      !c || typeof c == "string" || !K || typeof K == "string" || (x.value = T(c, { max: m.value }));
+    }), A(m, () => {
+      Le.call(R.value);
+    }), A(z, (s) => {
+      l("instinctHeight", s);
+    }), Ve(() => {
+      re?.(), G.cleanup();
+    });
+    const Oe = (s) => {
+      const r = s;
+      r.style.transition = `transform ${a.duration}ms ease, height ${a.duration}ms ease`, r.style.transform = `translateY(${g.value}px)`;
+    };
+    return t({ open: j, close: L, snapToPoint: J }), (s, r) => ($(), ee(ze, null, [
+      ($(), fe(ve, {
+        to: e.teleportTo,
+        defer: e.teleportDefer
+      }, [
+        V("div", null, [
+          he(ge, { name: "vsbs-backdrop" }, {
+            default: me(() => [
+              e.forceMount || f(u) && e.blocking ? pe(($(), ee("div", {
+                key: 0,
+                ref_key: "backdrop",
+                ref: P,
+                "data-vsbs-backdrop": "",
+                onClick: r[0] || (r[0] = (c) => Ie())
+              }, null, 512)), [
+                [Se, f(u) && e.blocking]
+              ]) : be("", !0)
+            ]),
+            _: 1
+          })
+        ])
+      ], 8, ["to", "defer"])),
+      ($(), fe(ve, {
+        to: e.teleportTo,
+        defer: e.teleportDefer
+      }, [
+        he(ge, {
+          name: "vsbs-sheet",
+          onLeave: Oe
+        }, {
+          default: me(() => [
+            e.forceMount || f(u) ? pe(($(), ee("div", {
+              key: 0,
+              ref_key: "sheet",
+              ref: i,
+              style: Ne({
+                transform: `translateY(${n.value}px)`,
+                height: `${g.value}px`,
+                paddingBottom: `${C.value}px`,
+                transition: f(Be) ? "none" : `transform ${e.duration}ms ease, height ${e.duration}ms ease`
+              }),
+              "data-vsbs-shadow": !e.blocking,
+              "data-vsbs-sheet-show": f(u),
+              "aria-modal": "true",
+              "data-vsbs-sheet": "",
+              tabindex: "-1",
+              onTouchstart: r[12] || (r[12] = //@ts-ignore
+              (...c) => f(I).touchStartHandler && f(I).touchStartHandler(...c)),
+              onTouchend: r[13] || (r[13] = //@ts-ignore
+              (...c) => f(I).touchEndHandler && f(I).touchEndHandler(...c))
+            }, [
+              V("div", {
+                ref_key: "sheetHeader",
+                ref: v,
+                "data-vsbs-header": "",
+                class: te(e.headerClass),
+                onPointerdown: r[1] || (r[1] = (c) => f(se)(c, "header")),
+                onPointermove: r[2] || (r[2] = //@ts-ignore
+                (...c) => f(q) && f(q)(...c)),
+                onLostpointercapture: r[3] || (r[3] = (c) => f(Z)(c, "header"))
+              }, [
+                ne(s.$slots, "header", {}, void 0, !0)
+              ], 34),
+              V("div", {
+                ref_key: "sheetScroll",
+                ref: h,
+                "data-vsbs-scroll": "",
+                onTouchstart: r[4] || (r[4] = //@ts-ignore
+                (...c) => f(ce) && f(ce)(...c)),
+                onTouchmove: r[5] || (r[5] = //@ts-ignore
+                (...c) => f(le) && f(le)(...c)),
+                onPointerdown: r[6] || (r[6] = //@ts-ignore
+                (...c) => f(ue) && f(ue)(...c)),
+                onPointermove: r[7] || (r[7] = //@ts-ignore
+                (...c) => f(ie) && f(ie)(...c)),
+                onLostpointercapture: r[8] || (r[8] = (c) => f(Z)(c, "content"))
+              }, [
+                V("div", {
+                  ref_key: "sheetContent",
+                  ref: p,
+                  "data-vsbs-content": "",
+                  class: te(e.contentClass)
+                }, [
+                  ne(s.$slots, "default", {}, void 0, !0)
+                ], 2)
+              ], 544),
+              V("div", {
+                ref_key: "sheetFooter",
+                ref: d,
+                "data-vsbs-footer": "",
+                class: te(e.footerClass),
+                onPointerdown: r[9] || (r[9] = (c) => f(se)(c, "footer")),
+                onPointermove: r[10] || (r[10] = //@ts-ignore
+                (...c) => f(q) && f(q)(...c)),
+                onLostpointercapture: r[11] || (r[11] = (c) => f(Z)(c, "footer"))
+              }, [
+                ne(s.$slots, "footer", {}, void 0, !0)
+              ], 34)
+            ], 44, ct)), [
+              [Se, f(u)]
+            ]) : be("", !0)
+          ]),
+          _: 3
+        })
+      ], 8, ["to", "defer"]))
+    ], 64));
+  }
+}), ft = (e, t) => {
+  const o = e.__vccOpts || e;
+  for (const [a, l] of t)
+    o[a] = l;
+  return o;
+}, mt = /* @__PURE__ */ ft(dt, [["__scopeId", "data-v-1fe5991a"]]);
+export {
+  mt as default
+};

@@ -1,0 +1,10 @@
+export interface SwipeResult {
+    direction: 'up' | 'down' | 'none';
+    velocity: number;
+    isSwipe: boolean;
+}
+export declare function useSwipeDetection(): {
+    start: (y: number) => void;
+    update: (y: number) => void;
+    end: () => SwipeResult;
+};

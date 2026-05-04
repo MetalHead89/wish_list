@@ -60,19 +60,26 @@ SSR: запрос → сервер рендерит HTML → готовая ст
 
 ```bash
 # Создаём Nuxt 4 проект в папке frontend/
-docker run --rm -v $(pwd)/frontend:/app -w /app node:22-alpine \
-    npx nuxi@latest init . --no-install
+# Включаем строгую версию pnpm (например, 10.32.1) через corepack, 
+# инициализируем проект и фиксируем версию пакета в package.json
+docker run -it --rm -v $(pwd)/frontend:/app -w /app node:24.14.0-alpine3.22 \
+    sh -c "corepack enable pnpm && corepack prepare pnpm@10.32.1 --activate && pnpm dlx nuxi@latest init . --packageManager pnpm --no-install --force && corepack use pnpm@10.32.1"
 
 # Устанавливаем зависимости
-docker compose run --rm frontend npm install
+docker compose run --rm frontend pnpm install
 
 # Устанавливаем дополнительные пакеты
-docker compose exec frontend npm install \
-    @pinia/nuxt \          # стейт-менеджер
+docker compose exec frontend pnpm add \
+    @pinia/nuxt \
     pinia \
-    @vueuse/nuxt \         # утилиты (useLocalStorage, useFetch и др.)
-    @nuxtjs/tailwindcss    # Tailwind CSS интеграция
+    @vueuse/nuxt \
+    @nuxtjs/tailwindcss
 ```
+
+> **💡 Контроль версий пакетного менеджера (Corepack)**
+> Обрати внимание на команды `corepack prepare` и `corepack use`. Они решают проблему «на моей машине работает, а у другого разработчика — падает из-за другой версии npm/pnpm».
+> Команда `corepack use pnpm@10.32.1` навсегда прописывает в `package.json` строку: `"packageManager": "pnpm@10.32.1"`.
+> В будущем, если любой разработчик просто напишет `pnpm install` в этом проекте, Node.js сама автоматически скачает версию 10.32.1 и запустит установку через неё. Это гарантирует 100% воспроизводимость сборки на любом компьютере и CI/CD сервере.
 
 ---
 

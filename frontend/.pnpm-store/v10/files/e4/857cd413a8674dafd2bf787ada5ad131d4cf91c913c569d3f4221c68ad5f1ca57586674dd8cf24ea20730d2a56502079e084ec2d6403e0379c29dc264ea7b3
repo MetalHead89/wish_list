@@ -1,0 +1,1 @@
+export declare function isInteractable(element: Element): boolean;

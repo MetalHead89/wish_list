@@ -1,0 +1,3 @@
+export declare const SNAP_POINT_TOLERANCE_PX = 10;
+export declare const MOVEMENT_THRESHOLD_PX = 3;
+export declare const RUBBERBAND_ELASTICITY = 0.25;

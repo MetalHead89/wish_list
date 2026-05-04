@@ -19,19 +19,19 @@ services:
   # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   # Nuxt 4 — Frontend
   # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  # frontend:
-  #   build:
-  #     context: ./frontend
-  #     dockerfile: Dockerfile
-  #     target: dev             # многоэтапная сборка: используем стадию dev
-  #   volumes:
-  #     - ./frontend:/app       # монтируем код для hot-reload
-  #     - /app/node_modules     # исключаем node_modules (берём из образа)
-  #   environment:
-  #     - NUXT_API_URL=${NUXT_API_URL}
-  #   networks:
-  #     - wishlist-network
-  #   command: npm run dev
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: dev             # многоэтапная сборка: используем стадию dev
+    volumes:
+      - ./frontend:/app       # монтируем код для hot-reload
+      - /app/node_modules     # исключаем node_modules (берём из образа)
+    environment:
+      - NUXT_API_URL=${NUXT_API_URL}
+    networks:
+      - wishlist-network
+    command: npm run dev
 
   # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   # Laravel — Backend API

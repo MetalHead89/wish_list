@@ -1,0 +1,17 @@
+import { Ref } from 'vue';
+export interface UseSheetScrollLockOptions {
+    blocking: Ref<boolean>;
+}
+/**
+ * Manage scroll locking for the sheet.
+ * When blocking mode is enabled, locks body scroll when sheet is open.
+ * When non-blocking, temporarily locks during touch interactions.
+ */
+export declare function useSheetScrollLock(options: UseSheetScrollLockOptions): {
+    lock: () => void;
+    unlock: () => void;
+    lockIfBlocking: () => void;
+    unlockIfBlocking: () => void;
+    touchStartHandler: () => void;
+    touchEndHandler: () => void;
+};

@@ -1,0 +1,5 @@
+/**
+ * Calculate the swipe close threshold based on prop value and current height.
+ * Supports absolute pixel values, percentage strings, or defaults to half height.
+ */
+export declare function calculateSwipeThreshold(threshold: string | number | undefined, height: number): number;

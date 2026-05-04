@@ -1,0 +1,34 @@
+import { BottomSheetProps } from '../types';
+import { Ref, ShallowRef } from 'vue';
+type DragHandle = 'header' | 'footer';
+type PointerCaptureTarget = DragHandle | 'content';
+interface UseDragGesturesOptions {
+    sheetHeaderRef: ShallowRef<HTMLElement | null>;
+    sheetFooterRef: ShallowRef<HTMLElement | null>;
+    sheetContentRef: ShallowRef<HTMLElement | null>;
+    sheetScrollRef: ShallowRef<HTMLElement | null>;
+    height: Ref<number>;
+    translateY: Ref<number>;
+    minSnapPoint: Readonly<Ref<number>>;
+    maxSnapPoint: Readonly<Ref<number>>;
+    closestSnapPointIndex: Readonly<Ref<number>>;
+    flattenedSnapPoints: Readonly<Ref<number[]>>;
+    canSwipeClose: Readonly<Ref<boolean>>;
+    expandOnContentDrag: Readonly<Ref<boolean>>;
+    swipeCloseThreshold: Readonly<Ref<BottomSheetProps['swipeCloseThreshold']>>;
+    onClose: () => void;
+    onSnapToPoint: (index: number) => void;
+    onDraggingUp?: () => void;
+    onDraggingDown?: () => void;
+}
+export declare const useDragGestures: (options: UseDragGesturesOptions) => {
+    isDragging: ShallowRef<boolean, boolean>;
+    handleSheetScroll: (event: TouchEvent) => void;
+    handlePointerDown: (event: PointerEvent, type: DragHandle) => void;
+    handleContentPointerDown: (event: PointerEvent) => void;
+    handlePointerMove: (event: PointerEvent) => void;
+    handleContentPointerMove: (event: PointerEvent) => void;
+    handleLostPointerCapture: (event: PointerEvent, type: PointerCaptureTarget) => void;
+    handleTouchStart: (event: TouchEvent) => void;
+};
+export {};

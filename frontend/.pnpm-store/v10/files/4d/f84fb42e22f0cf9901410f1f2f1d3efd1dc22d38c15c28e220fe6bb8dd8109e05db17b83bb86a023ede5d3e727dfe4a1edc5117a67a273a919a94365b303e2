@@ -1,0 +1,17 @@
+import { Ref, ShallowRef } from 'vue';
+export interface UseFocusManagementOptions {
+    sheetRef: ShallowRef<HTMLElement | null>;
+    backdropRef: ShallowRef<HTMLElement | null>;
+    blocking: Ref<boolean>;
+    onEscape: () => void;
+}
+/**
+ * Manage focus trap and aria-expanded observer for accessibility.
+ * Handles keyboard escape, focus trapping, and pausing trap when
+ * nested aria-expanded elements (like dropdowns) are open.
+ */
+export declare function useFocusManagement(options: UseFocusManagementOptions): {
+    activate: () => void;
+    deactivate: () => void;
+    cleanup: () => void;
+};
